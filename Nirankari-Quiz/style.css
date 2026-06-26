@@ -1,0 +1,217 @@
+/* ==========================================================================
+   Sant Nirankari Mission — Knowledge Quest 2026
+   Design tokens: deep sky blue + warm gold on glass, set on the Titagarh
+   Bhawan photograph. Display face = Poppins (rounded, friendly, kiosk-bold).
+   Body/UI face = Inter (clean, legible at a distance).
+   ========================================================================== */
+
+:root{
+  /* -- palette -- */
+  --navy-deep:     #061a3a;
+  --blue-royal:    #0e3f8c;
+  --blue-bright:   #1f6feb;
+  --blue-sky:      #5fb6ff;
+  --gold:          #f0b429;
+  --gold-soft:     #ffd97a;
+  --white:         #ffffff;
+  --ink:           #0a1530;
+
+  --glass-fill:    rgba(255,255,255,0.10);
+  --glass-fill-2:  rgba(255,255,255,0.16);
+  --glass-border:  rgba(255,255,255,0.35);
+  --glass-shadow:  rgba(4,14,36,0.45);
+
+  --correct:       #2bd576;
+  --wrong:         #ff5470;
+
+  --radius-lg: 28px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+
+  --font-display: 'Poppins', 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', sans-serif;
+
+  --ease-out: cubic-bezier(.16,1,.3,1);
+}
+
+*{ box-sizing: border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family: var(--font-body);
+  color: var(--white);
+  background: var(--navy-deep);
+  overflow-x:hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+img{ max-width:100%; display:block; }
+
+button{ font-family: inherit; cursor:pointer; }
+
+a{ color: inherit; }
+
+::selection{ background: var(--gold); color: var(--ink); }
+
+::-webkit-scrollbar{ width:10px; }
+::-webkit-scrollbar-track{ background: rgba(255,255,255,0.05); }
+::-webkit-scrollbar-thumb{ background: rgba(255,255,255,0.25); border-radius:10px; }
+
+/* -------------------------------------------------------------------------
+   Layout shells
+   ------------------------------------------------------------------------- */
+.app-bg{
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: var(--bg-image, url('assets/background.jpg'));
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.04);
+  animation: bgZoom 38s ease-in-out infinite alternate;
+}
+.app-overlay{
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(31,111,235,0.35), transparent 45%),
+    linear-gradient(160deg, rgba(4,12,30,0.92) 0%, rgba(6,22,55,0.86) 45%, rgba(4,12,30,0.94) 100%);
+}
+@keyframes bgZoom{
+  from{ transform: scale(1.04) translate3d(0,0,0); }
+  to{ transform: scale(1.12) translate3d(-1%,-1%,0); }
+}
+
+.particles{
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.particle{
+  position:absolute;
+  bottom:-40px;
+  border-radius:50%;
+  background: radial-gradient(circle at 30% 30%, var(--gold-soft), rgba(240,180,41,0));
+  opacity:.55;
+  animation-name: floatUp;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes floatUp{
+  0%{ transform: translateY(0) translateX(0) scale(1); opacity:0; }
+  10%{ opacity:.6; }
+  90%{ opacity:.4; }
+  100%{ transform: translateY(-115vh) translateX(var(--drift,30px)) scale(.6); opacity:0; }
+}
+
+.page{
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display:flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+}
+
+/* -------------------------------------------------------------------------
+   Glass card primitive
+   ------------------------------------------------------------------------- */
+.glass{
+  background: linear-gradient(155deg, var(--glass-fill-2), var(--glass-fill));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 24px 60px var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.4);
+}
+
+/* -------------------------------------------------------------------------
+   Buttons
+   ------------------------------------------------------------------------- */
+.btn{
+  position: relative;
+  overflow: hidden;
+  border: none;
+  border-radius: 999px;
+  padding: 16px 38px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: .02em;
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+  box-shadow: 0 10px 28px rgba(240,180,41,0.45), inset 0 1px 0 rgba(255,255,255,0.6);
+  transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out);
+}
+.btn:hover{ transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 34px rgba(240,180,41,0.55); }
+.btn:active{ transform: translateY(0) scale(.98); }
+.btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+
+.btn-ghost{
+  background: var(--glass-fill);
+  color: var(--white);
+  border: 1px solid var(--glass-border);
+  box-shadow: none;
+}
+.btn-ghost:hover{ background: var(--glass-fill-2); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+
+.btn-danger{
+  background: linear-gradient(135deg, #ff8a9c, var(--wrong));
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(255,84,112,0.4);
+}
+
+.ripple{
+  position:absolute;
+  border-radius:50%;
+  background: rgba(255,255,255,0.6);
+  transform: scale(0);
+  animation: rippleAnim .6s ease-out forwards;
+  pointer-events:none;
+}
+@keyframes rippleAnim{ to{ transform: scale(3.2); opacity:0; } }
+
+/* -------------------------------------------------------------------------
+   Fades / transitions
+   ------------------------------------------------------------------------- */
+.fade-in{ animation: fadeIn .6s var(--ease-out) both; }
+.fade-up{ animation: fadeUp .7s var(--ease-out) both; }
+@keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes fadeUp{ from{ opacity:0; transform: translateY(24px); } to{ opacity:1; transform:none; } }
+
+.float-slow{ animation: floatY 5.5s ease-in-out infinite; }
+@keyframes floatY{ 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-14px); } }
+
+/* -------------------------------------------------------------------------
+   Brand lockup
+   ------------------------------------------------------------------------- */
+.brand-mark{
+  width: 54px; height:54px;
+  flex-shrink:0;
+}
+.eyebrow{
+  font-family: var(--font-display);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  font-size: .72rem;
+  color: var(--gold-soft);
+}
+.glow-text{
+  text-shadow: 0 0 26px rgba(95,182,255,0.55);
+}
+
+/* utility */
+.center{ display:flex; align-items:center; justify-content:center; }
+.row{ display:flex; align-items:center; }
+.col{ display:flex; flex-direction:column; }
+.muted{ color: rgba(255,255,255,0.65); }
+.visually-hidden{ position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}

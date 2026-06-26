@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Quest 2026 · Admin</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{ background: var(--navy-deep); }
+  .admin-shell{ width:100%; max-width: 980px; margin: 0 auto; padding: 32px 20px 60px; position:relative; z-index:1; }
+
+  /* ---- login gate ---- */
+  .login-wrap{ min-height: 100vh; display:flex; align-items:center; justify-content:center; }
+  .login-card{ width: 360px; padding: 40px 36px; text-align:center; }
+  .login-card h2{ font-family: var(--font-display); margin: 12px 0 6px; }
+  .login-card p{ color: rgba(255,255,255,.65); font-size:.88rem; margin-bottom: 22px; }
+  .login-card input{
+    width:100%; padding: 14px 16px; border-radius: 12px; border:1px solid var(--glass-border);
+    background: rgba(8,20,45,0.45); color:#fff; font-size:1rem; margin-bottom:14px; outline:none;
+  }
+  .login-error{ color: var(--gold-soft); font-size:.85rem; min-height:1.2em; margin-bottom:8px; }
+  .back-link{ display:inline-block; margin-top:18px; font-size:.82rem; color: rgba(255,255,255,.6); }
+
+  /* ---- dashboard ---- */
+  .admin-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom: 26px; flex-wrap:wrap; gap:12px; }
+  .admin-header h1{ font-family: var(--font-display); font-size:1.5rem; margin:0; }
+  .tabs{ display:flex; gap:10px; margin-bottom: 24px; flex-wrap:wrap; }
+  .tab-btn{
+    padding: 10px 20px; border-radius: 999px; border:1px solid var(--glass-border);
+    background: rgba(255,255,255,0.06); color: rgba(255,255,255,.8); font-weight:600; font-size:.88rem;
+  }
+  .tab-btn.active{ background: linear-gradient(135deg, var(--gold-soft), var(--gold)); color: var(--ink); border-color:transparent; }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; }
+
+  .panel-card{ padding: 28px 28px; margin-bottom: 22px; }
+  .panel-card h3{ font-family: var(--font-display); margin-top:0; }
+
+  table.q-table{ width:100%; border-collapse:collapse; font-size:.92rem; }
+  table.q-table th{ text-align:left; padding:10px 8px; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color: rgba(255,255,255,.55); border-bottom:1px solid var(--glass-border); }
+  table.q-table td{ padding:12px 8px; border-bottom:1px solid rgba(255,255,255,0.08); vertical-align:top; }
+  table.q-table tr:hover td{ background: rgba(255,255,255,0.03); }
+  .q-options-mini{ font-size:.82rem; color: rgba(255,255,255,.7); }
+  .q-options-mini .ok{ color: var(--correct); font-weight:600; }
+  .row-actions{ display:flex; gap:8px; }
+  .icon-btn{ background: rgba(255,255,255,0.08); border:1px solid var(--glass-border); color:#fff; border-radius:8px; padding:6px 10px; font-size:.85rem; }
+  .icon-btn:hover{ background: rgba(255,255,255,0.16); }
+
+  .form-grid{ display:grid; gap:14px; }
+  .form-row{ display:grid; gap:6px; }
+  .form-row label{ font-size:.82rem; color: rgba(255,255,255,.7); }
+  .form-row input, .form-row select{
+    padding: 12px 14px; border-radius:10px; border:1px solid var(--glass-border);
+    background: rgba(8,20,45,0.45); color:#fff; font-size:.95rem; outline:none;
+  }
+  .options-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  .opt-row{ display:flex; align-items:center; gap:8px; }
+  .opt-row input[type="radio"]{ width:18px; height:18px; accent-color: var(--gold); }
+
+  .settings-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .switch{ position:relative; width:46px; height:26px; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider-pill{ position:absolute; inset:0; background: rgba(255,255,255,0.2); border-radius:999px; transition:.2s; cursor:pointer; }
+  .slider-pill:before{ content:""; position:absolute; width:20px; height:20px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+  .switch input:checked + .slider-pill{ background: var(--gold); }
+  .switch input:checked + .slider-pill:before{ transform: translateX(20px); }
+
+  .modal-backdrop{ position:fixed; inset:0; background: rgba(4,10,26,0.65); display:none; align-items:center; justify-content:center; z-index:50; padding:20px; }
+  .modal-backdrop.open{ display:flex; }
+  .modal-card{ width:100%; max-width: 560px; max-height: 86vh; overflow:auto; padding: 28px 26px; }
+  .modal-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom: 18px; }
+  .modal-head h2{ font-family: var(--font-display); margin:0; font-size:1.2rem; }
+  .modal-close{ background:none; border:none; color:#fff; font-size:1.4rem; opacity:.7; }
+
+  .toast{ position:fixed; bottom:24px; left:50%; transform: translateX(-50%) translateY(20px); opacity:0; padding:12px 22px; border-radius:12px; background: var(--correct); color:#06301a; font-weight:600; transition:.3s var(--ease-out); z-index:60; }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+  .file-input-label{ display:inline-block; padding:10px 18px; border-radius:10px; background: rgba(255,255,255,0.1); border:1px solid var(--glass-border); cursor:pointer; font-size:.88rem; }
+
+  @media (max-width:680px){ .options-grid, .settings-grid{ grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="app-bg"></div>
+<div class="app-overlay"></div>
+
+<!-- LOGIN GATE -->
+<div class="login-wrap" id="loginScreen">
+  <div class="login-card glass fade-up">
+    <div style="font-size:2.2rem;">🔐</div>
+    <h2>Admin Access</h2>
+    <p>Enter the admin password to manage Knowledge Quest 2026.</p>
+    <input type="password" id="adminPassword" placeholder="Password" autocomplete="off">
+    <div class="login-error" id="loginError"></div>
+    <button class="btn" id="loginBtn" style="width:100%;">Unlock</button>
+    <a class="back-link" href="index.html">← Back to Welcome Screen</a>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="admin-shell" id="dashboard" style="display:none;">
+  <div class="admin-header">
+    <h1>⚙ Knowledge Quest Admin</h1>
+    <div class="row" style="gap:10px;">
+      <button class="btn btn-ghost" id="logoutBtn">Log Out</button>
+      <a class="btn btn-ghost" href="index.html" style="text-decoration:none;">View App</a>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="questions">Questions</button>
+    <button class="tab-btn" data-tab="settings">Settings</button>
+    <button class="tab-btn" data-tab="leaderboard">Leaderboard</button>
+  </div>
+
+  <!-- QUESTIONS TAB -->
+  <div class="tab-panel active" id="tab-questions">
+    <div class="panel-card glass">
+      <div class="row" style="justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <h3 style="margin:0;">Question Bank (<span id="qCount">0</span>)</h3>
+        <div class="row" style="gap:10px;">
+          <label class="file-input-label">📂 Import JSON
+            <input type="file" id="importFile" accept="application/json" style="display:none;">
+          </label>
+          <button class="btn btn-ghost" id="exportQuestionsBtn">⬇ Export JSON</button>
+          <button class="btn" id="addQuestionBtn">+ Add Question</button>
+        </div>
+      </div>
+      <table class="q-table" style="margin-top:18px;">
+        <thead><tr><th style="width:34px;">#</th><th>Question</th><th>Options</th><th style="width:110px;">Actions</th></tr></thead>
+        <tbody id="questionsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="tab-panel" id="tab-settings">
+    <div class="panel-card glass">
+      <h3>Quiz Settings</h3>
+      <div class="settings-grid">
+        <div class="form-row">
+          <label>Time per question (seconds)</label>
+          <input type="number" id="settingTimer" min="5" max="120">
+        </div>
+        <div class="form-row">
+          <label>Total questions per quiz</label>
+          <input type="number" id="settingTotal" min="1" max="50">
+        </div>
+      </div>
+      <div class="toggle-row">
+        <span>Randomize question order</span>
+        <label class="switch"><input type="checkbox" id="settingShuffle"><span class="slider-pill"></span></label>
+      </div>
+      <div class="toggle-row">
+        <span>Sound effects enabled</span>
+        <label class="switch"><input type="checkbox" id="settingSound"><span class="slider-pill"></span></label>
+      </div>
+      <button class="btn" id="saveSettingsBtn" style="margin-top:18px;">Save Settings</button>
+    </div>
+
+    <div class="panel-card glass">
+      <h3>Change Admin Password</h3>
+      <div class="form-grid" style="max-width:360px;">
+        <div class="form-row">
+          <label>New password</label>
+          <input type="password" id="newPassword" placeholder="Enter new password">
+        </div>
+        <button class="btn btn-ghost" id="changePasswordBtn" style="width:fit-content;">Update Password</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD TAB -->
+  <div class="tab-panel" id="tab-leaderboard">
+    <div class="panel-card glass">
+      <div class="row" style="justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <h3 style="margin:0;">Leaderboard</h3>
+        <div class="row" style="gap:10px;">
+          <button class="btn btn-ghost" id="exportCsvBtn">⬇ Export CSV</button>
+          <button class="btn btn-danger" id="resetLeaderboardBtn">🗑 Reset Leaderboard</button>
+        </div>
+      </div>
+      <div id="adminLbContainer" style="margin-top:18px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT QUESTION MODAL -->
+<div class="modal-backdrop" id="qModal">
+  <div class="modal-card glass fade-up">
+    <div class="modal-head">
+      <h2 id="qModalTitle">Add Question</h2>
+      <button class="modal-close" id="qModalClose">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>Question text</label>
+        <input type="text" id="formQuestionText" placeholder="Type the question…">
+      </div>
+      <div class="form-row">
+        <label>Options (select the radio next to the correct answer)</label>
+        <div class="options-grid">
+          <div class="opt-row"><input type="radio" name="correctOpt" value="0"><input type="text" class="opt-input" data-idx="0" placeholder="Option A"></div>
+          <div class="opt-row"><input type="radio" name="correctOpt" value="1"><input type="text" class="opt-input" data-idx="1" placeholder="Option B"></div>
+          <div class="opt-row"><input type="radio" name="correctOpt" value="2"><input type="text" class="opt-input" data-idx="2" placeholder="Option C"></div>
+          <div class="opt-row"><input type="radio" name="correctOpt" value="3"><input type="text" class="opt-input" data-idx="3" placeholder="Option D"></div>
+        </div>
+      </div>
+      <button class="btn" id="saveQuestionBtn">Save Question</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="questions.js"></script>
+<script src="leaderboard.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

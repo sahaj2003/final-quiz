@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Quest 2026 · Result</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .result-wrap{ width:100%; max-width: 620px; }
+  .result-card{ padding: 46px 44px; text-align:center; }
+  .trophy-wrap{ font-size: 5rem; margin-bottom: 6px; animation: trophyDrop .8s var(--ease-out); filter: drop-shadow(0 12px 18px rgba(240,180,41,0.5)); }
+  @keyframes trophyDrop{ 0%{ transform: translateY(-60px) scale(.6) rotate(-10deg); opacity:0; } 60%{ transform: translateY(6px) scale(1.05) rotate(4deg); opacity:1; } 100%{ transform:none; opacity:1; } }
+
+  .result-headline{ font-family: var(--font-display); font-weight:800; font-size:1.7rem; margin: 4px 0 2px; }
+  .result-name{ font-size:1.1rem; color: var(--gold-soft); font-weight:600; margin-bottom: 22px; }
+
+  .stat-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:14px; margin-bottom: 26px; }
+  .stat-box{ padding: 18px 10px; border-radius:16px; background: rgba(255,255,255,0.07); border:1px solid var(--glass-border); }
+  .stat-num{ font-family: var(--font-display); font-weight:800; font-size:1.5rem; }
+  .stat-label{ font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color: rgba(255,255,255,.65); margin-top:4px; }
+
+  .motivation{ font-size:1.05rem; font-weight:600; margin-bottom: 8px; }
+  .salute{ color: var(--gold-soft); font-weight:600; margin-bottom: 28px; }
+
+  .actions{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+
+  .lb-section{ margin-top: 34px; text-align:left; }
+  .lb-section h3{ font-family: var(--font-display); font-size:1rem; margin-bottom: 12px; text-align:center; }
+  .lb-row{ display:grid; grid-template-columns: 46px 1fr 90px 80px; gap:8px; padding:10px 8px; align-items:center; border-radius: 10px; }
+  .lb-head{ font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color: rgba(255,255,255,.55); }
+  .lb-row:not(.lb-head):nth-child(odd){ background: rgba(255,255,255,0.04); }
+  .lb-top-1{ background: linear-gradient(90deg, rgba(240,180,41,.25), transparent); }
+  .lb-top-2{ background: linear-gradient(90deg, rgba(200,210,220,.18), transparent); }
+  .lb-top-3{ background: linear-gradient(90deg, rgba(205,127,50,.18), transparent); }
+  .lb-highlight{ outline: 2px solid var(--gold); }
+  .lb-name{ font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lb-score, .lb-time{ font-size:.88rem; color: rgba(255,255,255,.85); }
+  .lb-empty{ padding: 18px 0; text-align:center; }
+
+  #confettiCanvas{ position:fixed; inset:0; z-index:3; pointer-events:none; }
+
+  @media (max-width:560px){
+    .result-card{ padding: 36px 24px; }
+    .stat-grid{ grid-template-columns: 1fr 1fr 1fr; gap:8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-bg"></div>
+<div class="app-overlay"></div>
+<canvas id="confettiCanvas"></canvas>
+
+<div class="page">
+  <div class="result-wrap">
+    <div class="result-card glass fade-up">
+      <div class="trophy-wrap" id="trophyEmoji">🏆</div>
+      <div class="result-headline">Congratulations!</div>
+      <div class="result-name" id="resultName">—</div>
+
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num" id="statScore">0/0</div><div class="stat-label">Score</div></div>
+        <div class="stat-box"><div class="stat-num" id="statPercent">0%</div><div class="stat-label">Accuracy</div></div>
+        <div class="stat-box"><div class="stat-num" id="statTime">0s</div><div class="stat-label">Time Taken</div></div>
+      </div>
+
+      <div class="motivation" id="motivationText">Great effort!</div>
+      <div class="salute">🙏 Dhan Nirankar 🙏</div>
+
+      <div class="actions">
+        <button class="btn" id="playAgainBtn">Play Again</button>
+        <button class="btn btn-ghost" id="viewLeaderboardBtn">View Leaderboard</button>
+      </div>
+
+      <div class="lb-section" id="lbSection" style="display:none;">
+        <h3>🏆 Leaderboard</h3>
+        <div id="lbContainer"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script src="leaderboard.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

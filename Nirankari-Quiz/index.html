@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sant Nirankari Mission · Knowledge Quest 2026</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .welcome-wrap{ width:100%; max-width: 1100px; display:grid; grid-template-columns: 360px 1fr; gap: 0; align-items:center; }
+  .mascot-col{ display:flex; justify-content:center; }
+  .mascot-card{
+    position:relative; width: 300px; height: 460px;
+    display:flex; align-items:flex-end; justify-content:center;
+    filter: drop-shadow(0 30px 40px rgba(0,0,0,0.45));
+  }
+  .mascot-card img{ width:100%; height:100%; object-fit:contain; }
+  .mascot-ring{
+    position:absolute; inset:-18px; border-radius:50%;
+    background: radial-gradient(circle, rgba(95,182,255,0.35), transparent 70%);
+    z-index:-1; animation: pulseRing 3.4s ease-in-out infinite;
+  }
+  @keyframes pulseRing{ 0%,100%{ opacity:.5; transform:scale(.96);} 50%{ opacity:.9; transform:scale(1.04);} }
+
+  .welcome-card{ padding: 48px 52px; }
+  .brand-row{ gap:14px; margin-bottom: 18px; }
+  .brand-title{ font-family: var(--font-display); font-weight:700; font-size:1.05rem; line-height:1.15; }
+  .brand-title small{ display:block; font-weight:400; font-size:.78rem; color: var(--gold-soft); letter-spacing:.04em; }
+
+  h1.quest-title{
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.1rem, 4vw, 3.1rem);
+    line-height: 1.05;
+    margin: 6px 0 4px;
+    background: linear-gradient(135deg, #fff 30%, var(--gold-soft) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .salute{ font-size: 1.15rem; margin: 14px 0 6px; color: var(--gold-soft); font-weight:600; }
+  .tagline{ font-size: .95rem; letter-spacing:.05em; color: rgba(255,255,255,.78); margin-bottom: 30px; }
+
+  .name-field{
+    display:flex; align-items:center; gap:12px;
+    background: rgba(8,20,45,0.45);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 6px 8px 6px 18px;
+    margin-bottom: 22px;
+  }
+  .name-field input{
+    flex:1; background:transparent; border:none; outline:none;
+    color:#fff; font-family: var(--font-body); font-size: 1.05rem; padding: 12px 4px;
+  }
+  .name-field input::placeholder{ color: rgba(255,255,255,.5); }
+  .name-field .icon{ font-size:1.2rem; opacity:.8; }
+
+  #nameError{ color: var(--gold-soft); font-size:.85rem; min-height: 1.2em; margin: -12px 0 16px 2px; }
+
+  .start-btn{ font-size: 1.2rem; padding: 18px 46px; width: 100%; }
+  .start-btn .spark{ margin-left:8px; }
+
+  .footer-links{ margin-top: 22px; display:flex; gap:16px; align-items:center; }
+  .footer-links button{ background:none; border:none; color: rgba(255,255,255,.7); font-size:.85rem; text-decoration: underline; padding:4px 0; }
+  .footer-links button:hover{ color:#fff; }
+
+  /* leaderboard modal */
+  .modal-backdrop{
+    position:fixed; inset:0; background: rgba(4,10,26,0.65);
+    display:none; align-items:center; justify-content:center; z-index: 50; padding:24px;
+  }
+  .modal-backdrop.open{ display:flex; }
+  .modal-card{ width: 100%; max-width: 520px; max-height: 80vh; overflow:auto; padding: 28px 26px; }
+  .modal-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px; }
+  .modal-head h2{ font-family: var(--font-display); margin:0; font-size:1.3rem; }
+  .modal-close{ background:none; border:none; color:#fff; font-size:1.4rem; opacity:.7; }
+  .modal-close:hover{ opacity:1; }
+
+  .lb-row{ display:grid; grid-template-columns: 46px 1fr 90px 80px; gap:8px; padding:10px 8px; align-items:center; border-radius: 10px; }
+  .lb-head{ font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color: rgba(255,255,255,.55); }
+  .lb-row:not(.lb-head):nth-child(odd){ background: rgba(255,255,255,0.04); }
+  .lb-top-1{ background: linear-gradient(90deg, rgba(240,180,41,.25), transparent); }
+  .lb-top-2{ background: linear-gradient(90deg, rgba(200,210,220,.18), transparent); }
+  .lb-top-3{ background: linear-gradient(90deg, rgba(205,127,50,.18), transparent); }
+  .lb-name{ font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lb-score, .lb-time{ font-size:.9rem; color: rgba(255,255,255,.85); }
+  .lb-empty{ padding: 24px 0; text-align:center; }
+
+  @media (max-width: 860px){
+    .welcome-wrap{ grid-template-columns: 1fr; }
+    .mascot-col{ display:none; }
+    .welcome-card{ padding: 36px 28px; text-align:left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-bg"></div>
+<div class="app-overlay"></div>
+<div class="particles" id="particles"></div>
+
+<div class="page">
+  <div class="welcome-wrap">
+
+    <div class="mascot-col">
+      <div class="mascot-card float-slow">
+        <div class="mascot-ring"></div>
+        <img src="assets/child.png" alt="Nirankari Mission mascot welcoming visitors">
+      </div>
+    </div>
+
+    <div class="welcome-card glass fade-up">
+      <div class="row brand-row">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="31" fill="#0e3f8c" stroke="#f0b429" stroke-width="2"/>
+          <path d="M16 38c6-2 10-7 10-14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <path d="M48 38c-6-2-10-7-10-14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="32" cy="30" r="6" fill="#f0b429"/>
+          <path d="M20 44c4 4 8 6 12 6s8-2 12-6" stroke="#f0b429" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-title">Sant Nirankari Mission<small>Exhibition · 2026</small></div>
+      </div>
+
+      <span class="eyebrow">Welcome to the</span>
+      <h1 class="quest-title glow-text">Knowledge Quest<br>2026</h1>
+      <div class="salute">🙏 Dhan Nirankar 🙏</div>
+      <p class="tagline">Test Your Knowledge • Learn • Inspire • Grow</p>
+
+      <div class="name-field">
+        <span class="icon">🧑‍🤝‍🧑</span>
+        <input type="text" id="visitorName" placeholder="Enter your name to begin" maxlength="30" autocomplete="off">
+      </div>
+      <div id="nameError"></div>
+
+      <button class="btn start-btn" id="startBtn">Start Quiz <span class="spark">✨</span></button>
+
+      <div class="footer-links">
+        <button id="openLeaderboard">🏆 Leaderboard</button>
+        <button id="openAdmin">⚙ Admin</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="lbModal">
+  <div class="modal-card glass fade-up">
+    <div class="modal-head">
+      <h2>🏆 Top Visitors</h2>
+      <button class="modal-close" id="closeLeaderboard">✕</button>
+    </div>
+    <div id="lbContainer"></div>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script src="leaderboard.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
